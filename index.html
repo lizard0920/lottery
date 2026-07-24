@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>尾牙摸彩系統</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=B612+Mono:wght@400;700&family=Noto+Sans+TC:wght@300;400;700&display=swap');
+
+:root {
+  --bg: #070b14;
+  --surface: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.10);
+  --cyan: #00e5ff;
+  --gold: #ffd54f;
+  --green: #69f0ae;
+  --red: #ff5252;
+  --text: #f0f0f0;
+  --dim: #aaa;
+  --mono: 'Share Tech Mono', monospace;
+  --sans: 'Noto Sans TC', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  font-family: var(--sans);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* NAV */
+nav {
+  display: flex; align-items: center;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 200;
+}
+.nav-logo {
+  font-family: var(--mono); font-size: 15px; color: var(--cyan);
+  letter-spacing: 3px; padding: 18px 0; margin-right: auto;
+  text-shadow: 0 0 10px var(--cyan);
+}
+.nav-tab {
+  padding: 20px 22px; font-size: 14px; letter-spacing: 3px;
+  color: #ccc; cursor: pointer; border-bottom: 2px solid transparent;
+  transition: .2s; text-transform: uppercase; user-select: none;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+/* PAGES */
+.page { display: none; padding: 36px 40px; max-width: 1120px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* PANELS */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 22px; }
+.panel-title {
+  font-family: var(--mono); font-size: 13px; letter-spacing: 4px;
+  color: var(--cyan); text-transform: uppercase;
+  margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+
+/* FORM */
+label {
+  display: block; font-size: 13px; letter-spacing: 2px;
+  color: #ccc; text-transform: uppercase; margin-bottom: 5px; margin-top: 14px;
+}
+label:first-of-type { margin-top: 0; }
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%;
+  background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+  color: var(--text); padding: 10px 12px;
+  font-family: var(--sans); font-size: 15px;
+  outline: none; border-radius: 2px; transition: border-color .2s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(0,229,255,0.15);
+}
+textarea { resize: vertical; min-height: 150px; font-size: 14px; line-height: 1.9; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+  cursor: pointer; border: 1px solid; background: transparent;
+  font-family: var(--sans); border-radius: 2px; transition: .22s;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-cyan  { color: var(--cyan);  border-color: var(--cyan); }
+.btn-cyan:hover:not(:disabled) { background: var(--cyan); color: #000; box-shadow: 0 0 18px rgba(0,229,255,0.4); }
+.btn-gold  { color: var(--gold);  border-color: var(--gold); }
+.btn-gold:hover:not(:disabled) { background: var(--gold); color: #000; box-shadow: 0 0 18px rgba(255,213,79,0.4); }
+.btn-red   { color: var(--red);   border-color: var(--red); }
+.btn-red:hover:not(:disabled)  { background: var(--red);  color: #fff; }
+.btn-sm { padding: 6px 14px; font-size: 13px; letter-spacing: 2px; }
+
+/* ====== PAGE 0 – PROJECT SELECT ====== */
+.proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+.proj-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 20px; cursor: pointer; transition: .2s; position: relative;
+}
+.proj-card:hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,0.15); }
+.proj-card .proj-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.proj-card .proj-meta { font-size: 14px; color: #bbb; letter-spacing: 1px; }
+.proj-card .proj-del {
+  position: absolute; top: 10px; right: 10px;
+  background: none; border: none; color: #aaa; cursor: pointer; font-size: 18px;
+}
+.proj-card .proj-del:hover { color: var(--red); }
+.proj-new {
+  border-style: dashed; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+  color: #aaa; font-size: 15px; letter-spacing: 2px; min-height: 90px;
+}
+.proj-new:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* ====== PAGE 1 – SETUP ====== */
+.setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* Award list */
+.award-list { margin-top: 0; display: flex; flex-direction: column; gap: 8px; }
+.award-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border); border-radius: 2px; border-left: 3px solid var(--gold);
+}
+.award-drag {
+  cursor: grab; color: #aaa; font-size: 18px; padding: 0 4px; user-select: none; flex-shrink: 0;
+}
+.award-drag:active { cursor: grabbing; }
+.award-item.drag-over { border-color: var(--cyan); background: rgba(0,229,255,0.06); }
+.award-item .award-name { flex: 1; font-size: 15px; }
+.award-item .award-tag {
+  font-size: 12px; letter-spacing: 1px; padding: 2px 7px; border-radius: 2px;
+  border: 1px solid rgba(255,213,79,0.3); color: var(--gold); flex-shrink: 0;
+}
+.award-item .award-actions { display: flex; gap: 5px; flex-shrink: 0; margin-left: auto; }
+
+/* stat row */
+.stat-row { display: flex; gap: 20px; margin: 18px 0; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); }
+.stat { text-align: center; flex: 1; }
+.stat-val { font-family: var(--mono); font-size: 28px; color: var(--cyan); }
+.stat-lbl { font-size: 13px; letter-spacing: 2px; color: #ccc; margin-top: 4px; }
+.alert { padding: 10px 14px; border-radius: 2px; font-size: 14px; margin-top: 10px; }
+.alert-warn { background: rgba(255,82,82,0.08); border: 1px solid rgba(255,82,82,0.3); color: #ff8a80; }
+.alert-ok   { background: rgba(105,240,174,0.06); border: 1px solid rgba(105,240,174,0.22); color: var(--green); }
+
+/* ====== PAGE 2 – DRAW ====== */
+/* slot machine outer wrapper */
+#slotMachineWrap {
+  display: flex; justify-content: center; align-items: center;
+  gap: 0; margin: 0 auto 30px; position: relative;
+  width: fit-content;
+  /* scale origin top-center so it scales down naturally */
+  transform-origin: top center;
+}
+
+.slot-frame {
+  background: #0d0d0d;
+  border: 4px solid #2a2a2a;
+  border-radius: 32px;
+  padding: 48px 70px;
+  box-shadow: 0 0 80px rgba(0,0,0,0.9), inset 0 0 40px rgba(0,0,0,0.6);
+  position: relative;
+  z-index: 2;
+}
+
+/* bulb strip */
+.bulb-strip {
+  position: absolute; display: flex; gap: 0; z-index: 3;
+}
+.bulb-strip.top    { top: -13px; left: 28px; right: 28px; flex-direction: row; justify-content: space-between; }
+.bulb-strip.bottom { bottom: -13px; left: 28px; right: 28px; flex-direction: row; justify-content: space-between; }
+.bulb-strip.left   { left: -13px; top: 28px; bottom: 28px; flex-direction: column; justify-content: space-between; }
+.bulb-strip.right  { right: -13px; top: 28px; bottom: 28px; flex-direction: column; justify-content: space-between; }
+
+.bulb {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #1a1a1a; border: 1px solid #444;
+  flex-shrink: 0;
+  transition: background .1s, box-shadow .1s;
+}
+.bulb.on {
+  background: var(--b-color, var(--cyan));
+  box-shadow: 0 0 12px var(--b-color, var(--cyan)), 0 0 26px var(--b-color, var(--cyan));
+  border-color: var(--b-color, var(--cyan));
+}
+
+/* reel display row: static prefix + spinning reels */
+.slot-display {
+  display: flex; align-items: center; gap: 0;
+  background: #000; padding: 26px 28px;
+  border-radius: 14px; border: 2px solid #333;
+}
+
+/* S0 static prefix */
+.slot-prefix {
+  display: flex; gap: 14px; margin-right: 14px;
+}
+.slot-static-col {
+  width: 140px; height: 210px;
+  background: linear-gradient(180deg,#111 0%,#1c1c1c 50%,#111 100%);
+  border: 2px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'B612 Mono', monospace; font-size: 100px; font-weight: bold;
+  color: #2a2a2a;
+  text-shadow: none;
+  box-shadow: none;
+  user-select: none;
+  flex-shrink: 0;
+  transition: color .35s, border-color .35s, box-shadow .35s, text-shadow .35s;
+}
+.slot-static-col.lit {
+  border-color: var(--sc, var(--cyan));
+  color: var(--sc, var(--cyan));
+  text-shadow: 0 0 20px var(--sc, var(--cyan)), 0 0 40px var(--sc, rgba(0,229,255,0.5));
+  box-shadow: 0 0 18px var(--sc, rgba(0,229,255,0.35));
+}
+
+/* separator – removed, S0 and reels now flow together */
+.slot-sep { display: none; }
+
+/* spinning reels container */
+.slot-reels {
+  display: flex; gap: 14px;
+}
+
+.slot-col {
+  width: 140px; height: 210px;
+  background: linear-gradient(180deg,#111 0%,#1c1c1c 50%,#111 100%);
+  border: 2px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.slot-col::before, .slot-col::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 55px; z-index: 2; pointer-events: none;
+}
+.slot-col::before { top: 0;    background: linear-gradient(#111, transparent); }
+.slot-col::after  { bottom: 0; background: linear-gradient(transparent, #111); }
+
+.reel-inner {
+  position: absolute; width: 100%; top: 0; left: 0;
+  display: flex; flex-direction: column;
+  will-change: transform;
+}
+.reel-cell {
+  height: 210px; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'B612 Mono', monospace; font-size: 100px; font-weight: bold;
+  color: #2a2a2a;
+  user-select: none;
+  flex-shrink: 0;
+}
+.reel-cell.spin-active { color: var(--b-color, var(--cyan)); text-shadow: 0 0 18px var(--b-color, var(--cyan)), 0 0 36px rgba(0,229,255,0.35); }
+.slot-col.locked .reel-cell { color: var(--b-color, var(--cyan)); text-shadow: 0 0 20px var(--b-color, var(--cyan)), 0 0 40px rgba(0,229,255,0.5); }
+.slot-col.locked { border-color: var(--b-color, var(--cyan)); box-shadow: 0 0 22px rgba(0,229,255,0.5); }
+@keyframes lock-bounce { 0%{transform:scale(1.10)} 100%{transform:scale(1)} }
+.slot-col.just-locked { animation: lock-bounce .3s ease-out; }
+
+/* ====== MINI TEST SLOT (setup page) ====== */
+.test-static-col {
+  width: 52px; height: 78px;
+  background: linear-gradient(180deg,#111 0%,#1c1c1c 50%,#111 100%);
+  border: 2px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'B612 Mono', monospace; font-size: 36px; font-weight: bold;
+  color: #2a2a2a;
+  flex-shrink: 0;
+  transition: color .35s, border-color .35s, box-shadow .35s;
+}
+.test-static-col.lit {
+  border-color: var(--sc, var(--cyan));
+  color: var(--sc, var(--cyan));
+  text-shadow: 0 0 10px var(--sc, var(--cyan));
+  box-shadow: 0 0 8px var(--sc, rgba(0,229,255,0.4));
+}
+.test-spin-col {
+  width: 52px; height: 78px;
+  background: linear-gradient(180deg,#111 0%,#1c1c1c 50%,#111 100%);
+  border: 2px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+.test-spin-col::before, .test-spin-col::after {
+  content:''; position:absolute; left:0; right:0; height:18px; z-index:2; pointer-events:none;
+}
+.test-spin-col::before { top:0;    background:linear-gradient(#111,transparent); }
+.test-spin-col::after  { bottom:0; background:linear-gradient(transparent,#111); }
+.test-spin-col.locked {
+  border-color: var(--b-color, var(--cyan));
+  box-shadow: 0 0 8px var(--b-color, rgba(0,229,255,0.5));
+}
+.test-reel-inner {
+  position: absolute; width: 100%; top: 0; left: 0;
+  display: flex; flex-direction: column;
+  will-change: transform;
+}
+.test-reel-cell {
+  height: 78px; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'B612 Mono', monospace; font-size: 36px; font-weight: bold;
+  color: #2a2a2a;
+  flex-shrink: 0;
+}
+.test-reel-cell.active { color: var(--b-color, var(--cyan)); text-shadow: 0 0 8px var(--b-color, var(--cyan)); }
+#leverWrap {
+  position: relative;
+  width: 110px;
+  height: 380px;
+  margin-left: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* track (vertical rail) */
+#leverTrack {
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  top: 40px; bottom: 40px;
+  width: 26px;
+  background: linear-gradient(to right, #1a1a1a, #444, #1a1a1a);
+  border-radius: 13px;
+  border: 3px solid #555;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.8), 0 2px 6px rgba(0,0,0,0.5);
+}
+
+/* handle group – moves up/down */
+#leverHandle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 20px;
+  transition: top 0.08s linear;
+  cursor: grab;
+  display: flex; flex-direction: column; align-items: center;
+  z-index: 5;
+}
+#leverHandle:active { cursor: grabbing; }
+
+/* ball on top of lever */
+#leverBall {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8080, #dd0000 55%, #880000);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 28px rgba(255,60,60,0.55);
+  border: 3px solid #ff5555;
+  transition: box-shadow .15s;
+}
+#leverHandle:hover #leverBall {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.8), 0 0 42px rgba(255,60,60,0.85);
+}
+
+/* arm (stick below ball) */
+#leverArm {
+  width: 22px;
+  height: 140px;
+  background: linear-gradient(to right, #3a3a3a, #aaa, #888, #aaa, #3a3a3a);
+  border-radius: 11px;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.6);
+}
+
+/* label under lever */
+#leverLabel {
+  position: absolute;
+  bottom: 0;
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: #666;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-family: var(--mono);
+}
+
+@keyframes lever-pulled {
+  0%   { top: 20px; }
+  40%  { top: 200px; }
+  65%  { top: 220px; }
+  100% { top: 20px; }
+}
+#leverHandle.pulling { animation: lever-pulled 0.8s cubic-bezier(.25,.46,.45,.94) forwards; }
+#leverHandle.disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
+
+/* winner reveal below reels */
+.winner-reveal {
+  margin-top: 28px; text-align: center; min-height: 100px;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .5s cubic-bezier(.175,.885,.32,1.275), transform .5s cubic-bezier(.175,.885,.32,1.275);
+}
+.winner-reveal.show { opacity: 1; transform: translateY(0); }
+.win-name { font-size: 72px; font-weight: 700; letter-spacing: 8px; color: #fff; }
+.win-dept { font-size: 36px; letter-spacing: 8px; color: var(--cyan); margin-top: 10px; }
+
+/* award select handled inline */
+
+/* ====== CONGRATS MODAL ====== */
+#congratsModal {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.82);
+  backdrop-filter: blur(6px);
+  z-index: 600;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 40px 60px;
+  overflow-y: auto;
+}
+#congratsModal.open { display: flex; }
+
+.congrats-title {
+  font-size: 32px; font-weight: 300; letter-spacing: 4px;
+  color: #ddd; margin-bottom: 12px; text-align: center;
+}
+.congrats-award {
+  font-family: 'B612 Mono', monospace;
+  font-size: 42px; font-weight: bold; color: var(--gold);
+  text-shadow: 0 0 20px rgba(255,213,79,.6);
+  text-align: center; margin-bottom: 36px;
+  max-width: 900px; line-height: 1.2;
+}
+.congrats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  width: 100%; max-width: 1000px;
+  margin-bottom: 36px;
+}
+.congrats-card {
+  height: 130px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border); border-radius: 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; text-align: center; padding: 12px;
+  transition: border-color .4s, box-shadow .4s;
+}
+.congrats-card.lit {
+  border-color: var(--wc, var(--cyan));
+  box-shadow: 0 0 12px var(--wc, var(--cyan));
+}
+.congrats-card .cc-id   { font-family: 'B612 Mono', monospace; font-size: 22px; font-weight: 700; color: var(--wc, var(--cyan)); letter-spacing: 2px; }
+.congrats-card .cc-name { font-size: 22px; font-weight: 700; color: var(--wc, var(--cyan)); }
+.congrats-card .cc-dept { font-family: 'B612 Mono', monospace; font-size: 18px; letter-spacing: 2px; color: var(--wc, var(--cyan)); }
+
+#congratsClose {
+  padding: 14px 60px; font-size: 16px; letter-spacing: 5px;
+  background: transparent; color: var(--cyan); border: 1px solid var(--cyan);
+  cursor: pointer; border-radius: 2px; font-family: var(--sans);
+  transition: .25s;
+}
+#congratsClose:hover { background: var(--cyan); color: #000; box-shadow: 0 0 20px rgba(0,229,255,.4); }
+
+/* ====== PAGE 3 – RESULTS ====== */
+.results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px,1fr)); gap: 20px; }
+.result-group { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.result-group-header {
+  padding: 16px 20px; background: rgba(255,213,79,0.07);
+  border-bottom: 1px solid rgba(255,213,79,0.18);
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: 'B612 Mono', monospace; font-size: 18px; color: var(--gold); letter-spacing: 2px;
+}
+.result-entry {
+  padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex; align-items: center; gap: 14px;
+}
+.result-entry:last-child { border-bottom: none; }
+.r-id   { font-family: 'B612 Mono', monospace; font-size: 20px; font-weight: 700; color: var(--cyan); width: 82px; letter-spacing: 1px; flex-shrink: 0; }
+.r-name { font-size: 22px; font-weight: 700; color: #fff; }
+.r-dept { font-family: 'B612 Mono', monospace; font-size: 17px; color: #ccc; margin-left: auto; letter-spacing: 1px; flex-shrink: 0; }
+.empty-state { text-align: center; padding: 60px 20px; color: #aaa; font-size: 15px; letter-spacing: 2px; }
+
+/* MODAL */
+.modal-bd {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.72); backdrop-filter: blur(5px); z-index: 500;
+  align-items: center; justify-content: center;
+}
+.modal-bd.open { display: flex; }
+.modal {
+  background: #0c1220; border: 1px solid var(--border); border-radius: 6px;
+  padding: 28px; width: 440px; position: relative;
+}
+.modal-title { font-family: var(--mono); color: var(--cyan); font-size: 13px; letter-spacing: 4px; margin-bottom: 18px; }
+.modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: #aaa; font-size: 22px; cursor: pointer; }
+.modal-close:hover { color: #fff; }
+
+/* HELPERS */
+.flex-row     { display: flex; gap: 10px; align-items: center; }
+.flex-row-end { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+.mt12 { margin-top: 12px; }
+.mt24 { margin-top: 24px; }
+hr.sep { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+.text-sm { font-size: 14px; color: #bbb; }
+.page-title { font-size: 24px; font-weight: 300; letter-spacing: 4px; margin-bottom: 6px; }
+
+/* radio toggle */
+.toggle-row { display: flex; gap: 6px; margin-top: 6px; }
+.toggle-btn {
+  padding: 7px 16px; font-size: 13px; letter-spacing: 1px;
+  border: 1px solid var(--border); background: transparent; color: #bbb;
+  border-radius: 2px; cursor: pointer; transition: .18s; font-family: var(--sans);
+}
+.toggle-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,229,255,0.07); }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" id="navLogo">🎰 YEAR-END DRAW</div>
+  <div class="nav-tab active" id="tab0" onclick="switchPage(0)">專案</div>
+  <div class="nav-tab" id="tab1" onclick="switchPage(1)">設定</div>
+  <div class="nav-tab" id="tab2" onclick="switchPage(2)">抽獎</div>
+  <div class="nav-tab" id="tab3" onclick="switchPage(3)">名單</div>
+</nav>
+
+<!-- ===== PAGE 0: PROJECTS ===== -->
+<div class="page active" id="page0">
+  <div class="page-title">專案管理</div>
+  <div style="font-size:15px;color:#bbb;margin-bottom:4px;">選擇或建立一個活動專案</div>
+  <div class="proj-grid" id="projGrid"></div>
+</div>
+
+<!-- ===== PAGE 1: SETUP ===== -->
+<div class="page" id="page1">
+  <div class="flex-row" style="margin-bottom:22px;">
+    <div>
+      <div class="page-title" id="setupTitle">活動設定</div>
+      <div style="font-size:15px;color:#bbb;">設定活動名稱、獎項與參與名單</div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:10px;">
+      <button class="btn btn-gold" onclick="saveProject()">💾 儲存專案</button>
+      <button class="btn btn-cyan" onclick="goToDraw()">前往抽獎 →</button>
+    </div>
+  </div>
+
+  <div class="setup-grid">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+
+      <div class="panel">
+        <div class="panel-title">活動資訊</div>
+        <label>活動名稱</label>
+        <input type="text" id="eventName" placeholder="e.g. 臺灣阿爾卑斯技研 2025 尾牙摸彩">
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">新增獎項</div>
+        <div class="flex-row">
+          <div style="flex:2">
+            <label>獎項名稱</label>
+            <input type="text" id="newAwardName" placeholder="馬到成功 20000元">
+          </div>
+          <div style="flex:1">
+            <label>人數</label>
+            <input type="number" id="newAwardCount" min="1" placeholder="1">
+          </div>
+        </div>
+
+        <label>抽獎模式</label>
+        <div class="toggle-row" id="newAwardMode">
+          <button class="toggle-btn active" data-val="all" onclick="setModeBtn(this,'newAwardMode')">一次全抽</button>
+          <button class="toggle-btn"        data-val="one" onclick="setModeBtn(this,'newAwardMode')">逐一抽選</button>
+        </div>
+
+        <label>彩色雪花特效</label>
+        <div class="toggle-row" id="newAwardConfetti">
+          <button class="toggle-btn active" data-val="off" onclick="setModeBtn(this,'newAwardConfetti')">✕ 關閉</button>
+          <button class="toggle-btn"        data-val="on"  onclick="setModeBtn(this,'newAwardConfetti')">🎊 開啟</button>
+        </div>
+
+        <label>背景音樂</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+          <select id="newAwardBgm" style="flex:1;">
+            <option value="">— 不播放 —</option>
+          </select>
+        </div>
+        <div style="font-size:13px;color:#bbb;margin-bottom:8px;">先上傳音樂檔，再從下拉選單選取</div>
+        <label>上傳音樂檔（可多選）</label>
+        <input type="file" id="bgmUpload" accept="audio/*" multiple onchange="handleBgmUpload(event)" style="font-size:13px;color:#ccc;padding:6px 0;">
+
+        <div class="flex-row-end">
+          <button class="btn btn-cyan btn-sm" onclick="addAward()">＋ 新增獎項</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">參與名單</div>
+      <div style="font-size:14px;color:#bbb;margin-bottom:10px;">格式：員工編號-姓名-部門，每行一位</div>
+      <textarea id="participantList" placeholder="S0001-王小明-研發部
+S0104-李大發-業務部
+S0999-張小財-廠務部"></textarea>
+
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val" id="statTotal">0</div><div class="stat-lbl">參與人數</div></div>
+        <div class="stat"><div class="stat-val" id="statAwards">0</div><div class="stat-lbl">獎項種類</div></div>
+        <div class="stat"><div class="stat-val" id="statSlots">0</div><div class="stat-lbl">總名額</div></div>
+      </div>
+      <div id="listAlert"></div>
+
+      <hr class="sep">
+
+      <!-- 社員編號格式 -->
+      <div class="panel-title" style="margin-top:4px;">社員編號格式</div>
+      <div style="display:flex;gap:10px;align-items:flex-end;margin-top:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:4px;">固定幾格（不抽）</div>
+          <input type="number" id="idPrefix" min="0" max="8" placeholder="2" style="width:80px;" oninput="updateIdPreview()">
+        </div>
+        <div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:4px;">抽獎幾格</div>
+          <input type="number" id="idSpinCount" min="1" max="8" placeholder="3" style="width:80px;" oninput="updateIdPreview()">
+        </div>
+        <div id="idPreview" style="padding:8px 16px;background:#000;border:1px solid #333;border-radius:4px;
+             font-family:'B612 Mono',monospace;font-size:20px;letter-spacing:4px;white-space:nowrap;">
+          <span style="color:#444;">XX</span><span style="color:var(--cyan);">XXX</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#aaa;margin-top:6px;">灰色=固定不抽，藍色=轉動抽選</div>
+
+      <hr class="sep">
+
+      <!-- 轉動速度設定 + 測試按鈕 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+        <div class="panel-title" style="margin:0;">拉霸轉動速度</div>
+        <button onclick="openTestModal()"
+          style="padding:6px 18px;font-size:13px;letter-spacing:2px;background:transparent;
+                 color:var(--gold);border:1px solid var(--gold);cursor:pointer;border-radius:2px;
+                 font-family:var(--sans);transition:.2s;"
+          onmouseover="this.style.background='var(--gold)';this.style.color='#000';"
+          onmouseout="this.style.background='transparent';this.style.color='var(--gold)';">
+          🎰 效果測試
+        </button>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;align-items:flex-end;">
+        <div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:4px;">第一格停（秒）</div>
+          <input type="number" id="spinDur0" min="0.5" max="10" step="0.5" value="3" style="width:72px;">
+        </div>
+        <div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:4px;">最後格停（秒）</div>
+          <input type="number" id="spinDurN" min="0.5" max="15" step="0.5" value="5" style="width:72px;">
+        </div>
+        <div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:4px;">快轉比例（%）</div>
+          <input type="number" id="spinFastPct" min="20" max="90" step="5" value="65" style="width:72px;">
+        </div>
+        <div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:4px;">慢速格數</div>
+          <input type="number" id="spinSlowCount" min="2" max="15" step="1" value="6" style="width:62px;">
+        </div>
+      </div>
+      <div style="font-size:12px;color:#aaa;margin-top:6px;">快轉%越小 → 慢速段越長；慢速格數越多 → 倒數越慢</div>
+
+    </div>
+  </div>
+
+  <!-- 獎項清單 — 全寬獨立區塊 -->
+  <div class="panel" style="margin-top:24px;">
+    <div class="panel-title">獎項清單</div>
+    <div class="award-list" id="awardList"></div>
+    <div id="awardListEmpty" style="font-size:14px;color:#555;padding:16px 0;display:none;">尚未新增任何獎項</div>
+  </div>
+</div>
+
+<!-- ===== PAGE 2: DRAW ===== -->
+<div class="page" id="page2">
+  <div id="drawTopSection">
+    <div style="font-size:24px;font-weight:300;letter-spacing:4px;margin-bottom:6px;" id="drawEventTitle">-</div>
+    <div style="font-size:15px;color:#bbb;margin-bottom:20px;" id="drawSubtitle">-</div>
+
+    <div style="margin-bottom:22px;">
+      <label style="font-size:13px;color:#aaa;letter-spacing:2px;margin-bottom:8px;display:block;">選擇獎項</label>
+      <select id="awardTabs" onchange="if(!isDrawing){ currentAwardIdx=parseInt(this.value); selectAwardTab(currentAwardIdx); }"
+        style="width:100%;max-width:600px;font-size:18px;padding:12px 16px;background:#0d1320;
+               color:var(--gold);border:1px solid rgba(255,213,79,0.4);border-radius:4px;
+               cursor:pointer;outline:none;letter-spacing:1px;">
+      </select>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:flex-start;gap:20px;margin-bottom:20px;width:100%;max-width:1040px;" id="drawInfoRow">
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:15px;color:#aaa;letter-spacing:2px;margin-bottom:8px;">當前獎項</div>
+      <div style="font-family:var(--mono);font-size:52px;color:var(--gold);text-shadow:0 0 18px rgba(255,213,79,.6);font-weight:bold;line-height:1.15;word-break:break-all;" id="currentAwardName">-</div>
+    </div>
+    <div style="flex-shrink:0;text-align:right;">
+      <div style="font-size:15px;color:#aaa;letter-spacing:2px;margin-bottom:8px;">剩餘名額</div>
+      <div style="font-family:var(--mono);font-size:52px;color:var(--cyan);line-height:1;white-space:nowrap;" id="currentRemaining">-</div>
+    </div>
+  </div>
+
+  <!-- SLOT MACHINE -->
+  <div id="slotMachineWrap">
+    <div class="slot-frame" id="slotFrame">
+      <!-- bulb strips injected by JS -->
+      <div class="slot-display" id="slotDisplay">
+        <!-- S0 static prefix -->
+        <div class="slot-prefix" id="slotPrefix">
+          <div class="slot-static-col">S</div>
+          <div class="slot-static-col">0</div>
+        </div>
+        <!-- separator -->
+        <div class="slot-sep"></div>
+        <!-- 3 spinning reel cols injected by JS -->
+        <div class="slot-reels" id="slotReels"></div>
+      </div>
+      <div class="winner-reveal" id="winnerReveal">
+        <div class="win-name" id="winName">-</div>
+        <div class="win-dept" id="winDept">-</div>
+      </div>
+    </div>
+
+    <!-- LEVER -->
+    <div id="leverWrap">
+      <div id="leverTrack"></div>
+      <div id="leverHandle" onclick="pullLever()">
+        <div id="leverBall"></div>
+        <div id="leverArm"></div>
+      </div>
+      <div id="leverLabel">PULL</div>
+    </div>
+  </div>
+
+  <div id="drawMsg" style="text-align:center;margin-top:12px;font-size:16px;color:#bbb;"></div>
+
+  <!-- clear button -->
+  <div id="clearSection" style="margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);text-align:center;">
+    <div style="font-size:14px;color:#aaa;margin-bottom:14px;letter-spacing:1px;">清除後，被清除的中獎者將可重新參與抽獎</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-red" onclick="clearCurrentAwardWinners()">🗑 清除本獎項中獎名單</button>
+      <button class="btn btn-red" onclick="clearAllWinners()">🗑 清除全部中獎名單</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONGRATS MODAL ===== -->
+<div id="congratsModal">
+  <div class="congrats-title">🎉 恭喜以下中獎人獲得</div>
+  <div class="congrats-award" id="congratsAwardName"></div>
+  <div class="congrats-grid" id="congratsGrid"></div>
+  <button id="congratsClose" onclick="closeCongratsModal()">繼續抽獎</button>
+</div>
+
+<!-- ===== PAGE 3: RESULTS ===== -->
+<div class="page" id="page3">
+  <div style="display:flex;align-items:center;margin-bottom:22px;">
+    <div>
+      <div class="page-title">中獎名單</div>
+      <div style="font-size:15px;color:#bbb;" id="resultsSubtitle">-</div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;">
+      <button class="btn btn-cyan btn-sm" onclick="copyResults()">📋 複製全部</button>
+      <button class="btn btn-cyan btn-sm" onclick="exportExcel()">📊 匯出 Excel</button>
+    </div>
+  </div>
+  <div id="resultsGrid" class="results-grid"><div class="empty-state">尚無中獎紀錄</div></div>
+</div>
+
+<!-- EDIT AWARD MODAL -->
+<div class="modal-bd" id="editModal">
+  <div class="modal">
+    <div class="modal-title">編輯獎項</div>
+    <button class="modal-close" onclick="closeEditModal()">✕</button>
+    <input type="hidden" id="editAwardIdx">
+    <label>獎項名稱</label>
+    <input type="text" id="editAwardName">
+    <label>人數</label>
+    <input type="number" id="editAwardCount" min="1">
+    <label>抽獎模式</label>
+    <div class="toggle-row" id="editAwardMode">
+      <button class="toggle-btn active" data-val="all" onclick="setModeBtn(this,'editAwardMode')">一次全抽</button>
+      <button class="toggle-btn"        data-val="one" onclick="setModeBtn(this,'editAwardMode')">逐一抽選</button>
+    </div>
+    <label>彩色雪花特效</label>
+    <div class="toggle-row" id="editAwardConfetti">
+      <button class="toggle-btn active" data-val="off" onclick="setModeBtn(this,'editAwardConfetti')">✕ 關閉</button>
+      <button class="toggle-btn"        data-val="on"  onclick="setModeBtn(this,'editAwardConfetti')">🎊 開啟</button>
+    </div>
+    <label>背景音樂</label>
+    <select id="editAwardBgm">
+      <option value="">— 不播放 —</option>
+    </select>
+    <div class="flex-row-end">
+      <button class="btn btn-cyan btn-sm" onclick="saveEditAward()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<audio id="bgmAudio" loop></audio>
+
+<!-- TEST MODAL -->
+<div class="modal-bd" id="testModal">
+  <div class="modal" style="width:500px;text-align:center;">
+    <div class="modal-title">效果測試</div>
+    <button class="modal-close" onclick="closeTestModal()">✕</button>
+    <div id="testSlotWrap" style="display:inline-flex;align-items:center;background:#000;
+         padding:16px 20px;border-radius:10px;border:2px solid #333;gap:8px;margin-bottom:18px;">
+    </div>
+    <br>
+    <button onclick="runTestSpin()" id="testBtn"
+      style="padding:10px 40px;font-size:16px;letter-spacing:4px;background:transparent;
+             color:var(--gold);border:1px solid var(--gold);cursor:pointer;border-radius:2px;
+             font-family:var(--sans);transition:.2s;"
+      onmouseover="this.style.background='var(--gold)';this.style.color='#000';"
+      onmouseout="this.style.background='transparent';this.style.color='var(--gold)';">
+      🎰 再轉一次
+    </button>
+    <div id="testMsg" style="font-size:14px;color:#aaa;margin-top:12px;min-height:20px;letter-spacing:1px;"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+// ==================== STORAGE HELPERS ====================
+const STORE_KEY = 'lottery_projects_v2';
+function loadProjects() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { return []; }
+}
+function saveProjects(arr) { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); }
+
+// ==================== BGM FILE STORE ====================
+// Uploaded audio files stored as object URLs (session only)
+let bgmFiles = {}; // name -> objectURL
+
+function handleBgmUpload(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(f => {
+    if (bgmFiles[f.name]) URL.revokeObjectURL(bgmFiles[f.name]);
+    bgmFiles[f.name] = URL.createObjectURL(f);
+  });
+  refreshBgmSelects();
+  event.target.value = ''; // allow re-upload same file
+}
+
+function refreshBgmSelects() {
+  const names = Object.keys(bgmFiles).sort();
+  ['newAwardBgm','editAwardBgm'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    // keep blank option
+    sel.innerHTML = '<option value="">— 不播放 —</option>';
+    names.forEach(n => {
+      const opt = document.createElement('option');
+      opt.value = n; opt.textContent = n;
+      sel.appendChild(opt);
+    });
+    sel.value = cur; // restore selection if still present
+  });
+}
+
+// ==================== STATE ====================
+let projects = loadProjects();
+let currentProjIdx = null; // index in projects array
+let proj = null;           // the currently-open project object
+
+/* proj shape:
+  { id, name, eventName, awards:[{name,count,remaining,mode,bgm}], participants:[], winners:{} }
+*/
+
+function newProjObj(name) {
+  return {
+    id: Date.now(),
+    name,
+    eventName: name,
+    awards: [],
+    participants: [],
+    winners: {},
+  };
+}
+
+// ==================== SLOT MACHINE SETUP ====================
+function buildSlotMachine() {
+  const { prefixLen, spinCount } = getIdFormat();
+
+  // Try to get actual prefix chars from participant list
+  const participants = proj.participants || [];
+  let prefixChars = '';
+  if (participants.length > 0) {
+    const firstId = participants[0].split('-')[0].trim();
+    prefixChars = firstId.slice(0, prefixLen);
+  }
+  // Fallback if no participants yet
+  if (prefixChars.length < prefixLen) {
+    prefixChars = prefixChars.padEnd(prefixLen, 'X');
+  }
+
+  const frame = document.getElementById('slotFrame');
+  frame.querySelectorAll('.bulb-strip').forEach(e => e.remove());
+
+  // Build static prefix cols
+  const prefixEl = document.getElementById('slotPrefix');
+  prefixEl.innerHTML = '';
+  for (const ch of prefixChars) {
+    const col = document.createElement('div');
+    col.className = 'slot-static-col';
+    col.textContent = ch;
+    prefixEl.appendChild(col);
+  }
+  // Hide separator if no prefix
+  const sep = document.querySelector('.slot-sep');
+  if (sep) sep.style.display = prefixLen > 0 ? '' : 'none';
+
+  // Build spinning reel cols
+  const reelContainer = document.getElementById('slotReels');
+  reelContainer.innerHTML = '';
+  reels = [];
+  for (let i = 0; i < spinCount; i++) {
+    const col = document.createElement('div');
+    col.className = 'slot-col';
+    const inner = document.createElement('div');
+    inner.className = 'reel-inner';
+    const cell = document.createElement('div');
+    cell.className = 'reel-cell';
+    cell.textContent = '?';
+    inner.appendChild(cell);
+    col.appendChild(inner);
+    reelContainer.appendChild(col);
+    reels.push({ col, inner });
+  }
+
+  buildBulbs();
+}
+
+function buildBulbs() {
+  const frame = document.getElementById('slotFrame');
+  bulbs = [];
+  const sides = ['top','bottom','left','right'];
+  const counts = { top: 12, bottom: 12, left: 7, right: 7 };
+  sides.forEach(side => {
+    const strip = document.createElement('div');
+    strip.className = `bulb-strip ${side}`;
+    for (let i = 0; i < counts[side]; i++) {
+      const b = document.createElement('div');
+      b.className = 'bulb';
+      strip.appendChild(b);
+      bulbs.push(b);
+    }
+    frame.appendChild(strip);
+  });
+}
+
+function startBulbs() {
+  // Each bulb gets its own color from the palette, cycling through all colors
+  const palette = ['#00e5ff','#69f0ae','#ffd54f','#f48fb1','#ce93d8','#ffcc80','#ef9a9a','#80deea','#a5d6a7','#b39ddb','#80cbc4'];
+  let step = 0;
+  bulbTimer = setInterval(() => {
+    bulbs.forEach((b, i) => {
+      const on = (i + step) % 2 === 0;
+      if (on) {
+        // pick color based on position + step so it cycles
+        const color = palette[(i + Math.floor(step / 2)) % palette.length];
+        b.style.setProperty('--b-color', color);
+        b.classList.add('on');
+      } else {
+        b.classList.remove('on');
+      }
+    });
+    step++;
+  }, 120);
+}
+
+function stopBulbs(allOn) {
+  clearInterval(bulbTimer);
+  if (allOn) bulbs.forEach(b => b.classList.add('on'));
+  else bulbs.forEach(b => b.classList.remove('on'));
+}
+
+// ==================== PAGE NAV ====================
+function switchPage(n) {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('page'+i).classList.toggle('active', i===n);
+    document.getElementById('tab'+i).classList.toggle('active', i===n);
+  }
+  if (n === 2) { renderDrawPage(); requestAnimationFrame(scaleSlotMachine); }
+  if (n === 3) renderResultsPage();
+}
+
+// ==================== PAGE 0: PROJECTS ====================
+function renderProjectPage() {
+  const grid = document.getElementById('projGrid');
+  grid.innerHTML = '';
+  projects.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'proj-card';
+    const aCnt = p.awards ? p.awards.length : 0;
+    const pCnt = p.participants ? p.participants.length : 0;
+    card.innerHTML = `
+      <button class="proj-del" onclick="event.stopPropagation();deleteProject(${i})">✕</button>
+      <div class="proj-name">${p.name}</div>
+      <div class="proj-meta">${p.eventName || ''}</div>
+      <div class="proj-meta" style="margin-top:6px;">${aCnt} 獎項 ／ ${pCnt} 人</div>`;
+    card.onclick = () => openProject(i);
+    grid.appendChild(card);
+  });
+  // new project card
+  const newCard = document.createElement('div');
+  newCard.className = 'proj-card proj-new';
+  newCard.innerHTML = '<div style="font-size:28px;">＋</div><div>新增專案</div>';
+  newCard.onclick = createProject;
+  grid.appendChild(newCard);
+}
+
+function createProject() {
+  const name = prompt('請輸入專案名稱：');
+  if (!name || !name.trim()) return;
+  const p = newProjObj(name.trim());
+  projects.push(p);
+  saveProjects(projects);
+  openProject(projects.length - 1);
+}
+
+function deleteProject(i) {
+  if (!confirm(`確定刪除專案「${projects[i].name}」？`)) return;
+  projects.splice(i, 1);
+  saveProjects(projects);
+  renderProjectPage();
+}
+
+function openProject(i) {
+  currentProjIdx = i;
+  proj = JSON.parse(JSON.stringify(projects[i])); // deep copy to work on
+  // ensure winners map
+  proj.awards.forEach(a => { if (!proj.winners[a.name]) proj.winners[a.name] = []; });
+  loadSetupForm();
+  document.getElementById('navLogo').textContent = '🎰 ' + (proj.eventName || proj.name);
+  switchPage(1);
+}
+
+// ==================== PAGE 1: SETUP ====================
+function loadSetupForm() {
+  document.getElementById('setupTitle').textContent = proj.name;
+  document.getElementById('eventName').value = proj.eventName || '';
+  document.getElementById('idPrefix').value = proj.idPrefix !== undefined ? proj.idPrefix : 2;
+  document.getElementById('idSpinCount').value = proj.idSpinCount || 3;
+  document.getElementById('spinDur0').value    = proj.spinDur0    !== undefined ? proj.spinDur0    : 3;
+  document.getElementById('spinDurN').value    = proj.spinDurN    !== undefined ? proj.spinDurN    : 5;
+  document.getElementById('spinFastPct').value = proj.spinFastPct !== undefined ? proj.spinFastPct : 65;
+  document.getElementById('spinSlowCount').value = proj.spinSlowCount !== undefined ? proj.spinSlowCount : 6;
+  document.getElementById('participantList').value = (proj.participants || []).join('\n');
+  updateIdPreview(); // also calls buildTestSlot
+  renderAwardList();
+  updateStats();
+}
+
+function getIdFormat() {
+  const prefixLen  = parseInt((proj && proj.idPrefix  !== undefined) ? proj.idPrefix  : 2);
+  const spinCount  = parseInt((proj && proj.idSpinCount) ? proj.idSpinCount : 3);
+  return { prefixLen: isNaN(prefixLen) ? 2 : prefixLen, spinCount: isNaN(spinCount) ? 3 : spinCount };
+}
+
+function updateIdPreview() {
+  const prefixLen = parseInt(document.getElementById('idPrefix').value) || 0;
+  const spinCount = parseInt(document.getElementById('idSpinCount').value) || 0;
+
+  // Show actual chars from first participant if available, else X placeholders
+  const participants = getParticipants();
+  let prefixDisplay = 'X'.repeat(prefixLen);
+  let spinDisplay   = 'X'.repeat(spinCount);
+  if (participants.length > 0) {
+    const sampleId = participants[0].split('-')[0].trim();
+    prefixDisplay = sampleId.slice(0, prefixLen).padEnd(prefixLen, 'X');
+    spinDisplay   = sampleId.slice(prefixLen, prefixLen + spinCount).padEnd(spinCount, 'X');
+  }
+
+  document.getElementById('idPreview').innerHTML =
+    `<span style="color:#555;">${prefixDisplay}</span><span style="color:var(--cyan);">${spinDisplay}</span>`;
+
+  buildTestSlot();
+  updateStats(); // revalidate the alert in one place
+}
+
+function openTestModal() {
+  buildTestSlot();
+  document.getElementById('testModal').classList.add('open');
+  document.getElementById('testMsg').textContent = '';
+  // auto-run first spin
+  runTestSpin();
+}
+
+function closeTestModal() {
+  document.getElementById('testModal').classList.remove('open');
+  testSpinning = false;
+}
+
+let testSpinning = false;
+
+function buildTestSlot() {
+  const prefixLen  = parseInt(document.getElementById('idPrefix').value) || 0;
+  const spinCount  = parseInt(document.getElementById('idSpinCount').value) || 3;
+  const wrap = document.getElementById('testSlotWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  // Get actual prefix chars from first participant if available
+  const participants = getParticipants();
+  let prefixChars = 'X'.repeat(prefixLen);
+  if (participants.length > 0) {
+    const firstId = participants[0].split('-')[0].trim();
+    prefixChars = firstId.slice(0, prefixLen).padEnd(prefixLen, 'X');
+  }
+
+  // static cols with real chars
+  for (const ch of prefixChars) {
+    const col = document.createElement('div');
+    col.className = 'test-static-col';
+    col.textContent = ch;
+    wrap.appendChild(col);
+  }
+
+  // spin cols
+  for (let i = 0; i < spinCount; i++) {
+    const col = document.createElement('div');
+    col.className = 'test-spin-col';
+    const inner = document.createElement('div');
+    inner.className = 'test-reel-inner';
+    const cell = document.createElement('div');
+    cell.className = 'test-reel-cell';
+    cell.textContent = '?';
+    inner.appendChild(cell);
+    col.appendChild(inner);
+    wrap.appendChild(col);
+  }
+}
+
+async function runTestSpin() {
+  if (testSpinning) return;
+  testSpinning = true;
+  const testBtn = document.getElementById('testBtn');
+  if (testBtn) testBtn.disabled = true;
+  document.getElementById('testMsg').textContent = '轉動中…';
+
+  const prefixLen  = parseInt(document.getElementById('idPrefix').value) || 0;
+  const spinCount  = parseInt(document.getElementById('idSpinCount').value) || 3;
+  const dur0       = (parseFloat(document.getElementById('spinDur0').value) || 3) * 1000;
+  const durN       = (parseFloat(document.getElementById('spinDurN').value) || 5) * 1000;
+  const fastPct    = (parseInt(document.getElementById('spinFastPct').value) || 65) / 100;
+  const slowCnt    = parseInt(document.getElementById('spinSlowCount').value) || 6;
+
+  const PALETTE = ['#00e5ff','#69f0ae','#ffd54f','#f48fb1','#ce93d8','#ffcc80','#ef9a9a','#80deea','#a5d6a7','#b39ddb','#80cbc4'];
+  const shuffled = shuffleArr([...PALETTE]);
+  const CHARS = '0123456789';
+
+  const targetDigits = Array.from({length: spinCount}, () => CHARS[Math.floor(Math.random()*10)]);
+
+  buildTestSlot();
+
+  const wrap = document.getElementById('testSlotWrap');
+  const staticCols = wrap.querySelectorAll('.test-static-col');
+  const spinCols   = wrap.querySelectorAll('.test-spin-col');
+
+  // light up prefix cols
+  [...staticCols].forEach((col, i) => {
+    const c = shuffled[i % shuffled.length];
+    col.style.setProperty('--sc', c);
+    col.classList.add('lit');
+  });
+
+  const stepH = 78;
+  const promises = [...spinCols].map((col, ri) => {
+    const inner = col.querySelector('.test-reel-inner');
+    inner.innerHTML = '';
+    const target = targetDigits[ri];
+    const tNum = parseInt(target) || 0;
+    const reelColor = shuffled[(prefixLen + ri) % shuffled.length];
+    col.style.setProperty('--b-color', reelColor);
+
+    const frames = 30 + ri * 10;
+    const sc = Math.max(2, Math.min(slowCnt, frames - 2));
+
+    for (let c = 0; c < frames - sc; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'test-reel-cell active';
+      cell.style.color = reelColor;
+      cell.style.textShadow = `0 0 8px ${reelColor}`;
+      cell.textContent = CHARS[Math.floor(Math.random()*10)];
+      inner.appendChild(cell);
+    }
+    for (let c = sc; c >= 1; c--) {
+      const cell = document.createElement('div');
+      cell.className = 'test-reel-cell active';
+      cell.style.color = reelColor;
+      cell.style.textShadow = `0 0 8px ${reelColor}`;
+      cell.textContent = String((tNum + c) % 10);
+      inner.appendChild(cell);
+    }
+    const finalCell = document.createElement('div');
+    finalCell.className = 'test-reel-cell active';
+    finalCell.style.color = reelColor;
+    finalCell.style.textShadow = `0 0 10px ${reelColor}`;
+    finalCell.textContent = target;
+    inner.appendChild(finalCell);
+
+    const total = inner.children.length;
+    const totalDuration = spinCount === 1 ? dur0 : dur0 + ri * (durN - dur0) / (spinCount - 1);
+
+    return new Promise(resolve => {
+      const startT = performance.now();
+      const tick = (now) => {
+        const elapsed = now - startT;
+        const fastDur = totalDuration * fastPct;
+        const slowDur = totalDuration * (1 - fastPct);
+        const fastPx = (total - sc - 1) * stepH;
+        const slowPx = sc * stepH;
+        let px;
+        if (elapsed < fastDur) {
+          px = (elapsed / fastDur) * fastPx;
+        } else {
+          const q = Math.min((elapsed - fastDur) / slowDur, 1);
+          px = fastPx + (1 - Math.pow(1 - q, 4)) * slowPx;
+        }
+        px = Math.min(px, (total - 1) * stepH);
+        inner.style.transform = `translateY(${-px}px)`;
+        if (px < (total - 1) * stepH) {
+          requestAnimationFrame(tick);
+        } else {
+          col.classList.add('locked');
+          resolve();
+        }
+      };
+      requestAnimationFrame(tick);
+    });
+  });
+
+  await Promise.all(promises);
+
+  const participants = getParticipants();
+  let prefixChars = 'X'.repeat(prefixLen);
+  if (participants.length > 0) {
+    prefixChars = participants[0].split('-')[0].trim().slice(0, prefixLen).padEnd(prefixLen, 'X');
+  }
+  document.getElementById('testMsg').textContent =
+    `結果：${prefixChars}${targetDigits.join('')}　✓ 完成`;
+  if (testBtn) testBtn.disabled = false;
+  testSpinning = false;
+}
+
+function setModeBtn(btn, groupId) {
+  document.querySelectorAll('#'+groupId+' .toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function getModeVal(groupId) {
+  const active = document.querySelector('#'+groupId+' .toggle-btn.active');
+  return active ? active.dataset.val : 'one';
+}
+
+function setModeValTo(groupId, val) {
+  document.querySelectorAll('#'+groupId+' .toggle-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === val);
+  });
+}
+
+function getParticipants() {
+  return document.getElementById('participantList').value
+    .split('\n').map(l => l.trim()).filter(l => l.includes('-'));
+}
+
+function updateStats() {
+  const p = getParticipants();
+  document.getElementById('statTotal').textContent = p.length;
+  document.getElementById('statAwards').textContent = proj.awards.length;
+  const slots = proj.awards.reduce((a, b) => a + b.count, 0);
+  document.getElementById('statSlots').textContent = slots;
+  const alertEl = document.getElementById('listAlert');
+
+  if (!p.length) {
+    alertEl.innerHTML = '<div class="alert alert-warn">⚠ 尚未輸入名單</div>';
+    return;
+  }
+
+  // check ID format
+  const prefixLen = parseInt(document.getElementById('idPrefix').value) || 0;
+  const spinCount = parseInt(document.getElementById('idSpinCount').value) || 0;
+  const total = prefixLen + spinCount;
+  const sampleId = p[0].split('-')[0].trim();
+  const sampleLen = sampleId.length;
+  if (total !== sampleLen) {
+    alertEl.innerHTML = `<div class="alert alert-warn">⚠ 格數設定 ${prefixLen}+${spinCount}=${total} 碼，但名單編號是 ${sampleLen} 碼（如「${sampleId}」），請修正</div>`;
+    return;
+  }
+
+  if (slots > p.length) {
+    alertEl.innerHTML = `<div class="alert alert-warn">⚠ 名額 (${slots}) 超過人數 (${p.length})</div>`;
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-ok">✓ 就緒，可開始抽獎</div>`;
+  }
+}
+document.getElementById('participantList').addEventListener('input', () => { updateStats(); updateIdPreview(); });
+
+// drag-and-drop reorder
+let dragSrcIdx = null;
+function renderAwardList() {
+  const el = document.getElementById('awardList');
+  el.innerHTML = '';
+  const emptyEl = document.getElementById('awardListEmpty');
+  if (emptyEl) emptyEl.style.display = proj.awards.length ? 'none' : 'block';
+
+  proj.awards.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'award-item';
+    div.draggable = true;
+    div.dataset.idx = i;
+
+    const modeLabel     = a.mode === 'all' ? '一次全抽' : '逐一抽選';
+    const confettiLabel = a.confetti === 'off' ? '✕ 雪花' : '🎊 雪花';
+    const bgmLabel      = a.bgm ? `🎵 ${a.bgm}` : '—';
+    const wonCnt        = (proj.winners[a.name] || []).length;
+    div.innerHTML = `
+      <span class="award-drag" title="拖曳排序">⠿</span>
+      <span class="award-name">${a.name}  <span class="award-tag">${wonCnt}/${a.count}</span></span>
+      <span style="font-size:13px;color:#bbb;min-width:80px;flex-shrink:0;">${modeLabel}</span>
+      <span style="font-size:13px;color:#bbb;min-width:70px;flex-shrink:0;">${confettiLabel}</span>
+      <span style="font-size:13px;color:#bbb;min-width:120px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;">${bgmLabel}</span>
+      <span class="award-actions">
+        <button class="btn btn-cyan btn-sm" onclick="openEditModal(${i})">編輯</button>
+        <button class="btn btn-red btn-sm"  onclick="deleteAward(${i})">刪除</button>
+      </span>`;
+    // drag events
+    div.addEventListener('dragstart', e => { dragSrcIdx = i; div.style.opacity = '.4'; });
+    div.addEventListener('dragend',   e => { div.style.opacity = '1'; document.querySelectorAll('.award-item').forEach(x => x.classList.remove('drag-over')); });
+    div.addEventListener('dragover',  e => { e.preventDefault(); div.classList.add('drag-over'); });
+    div.addEventListener('dragleave', e => div.classList.remove('drag-over'));
+    div.addEventListener('drop',      e => {
+      e.preventDefault();
+      if (dragSrcIdx === null || dragSrcIdx === i) return;
+      const moved = proj.awards.splice(dragSrcIdx, 1)[0];
+      proj.awards.splice(i, 0, moved);
+      dragSrcIdx = null;
+      renderAwardList(); updateStats();
+    });
+    el.appendChild(div);
+  });
+  updateStats();
+}
+
+function addAward() {
+  const name     = document.getElementById('newAwardName').value.trim();
+  const count    = parseInt(document.getElementById('newAwardCount').value) || 0;
+  const mode     = getModeVal('newAwardMode');
+  const confetti = getModeVal('newAwardConfetti');
+  const bgm      = document.getElementById('newAwardBgm').value;
+  if (!name || count < 1) { alert('請填寫獎項名稱與人數'); return; }
+  proj.awards.push({ name, count, remaining: count, mode, bgm, confetti });
+  proj.winners[name] = proj.winners[name] || [];
+  document.getElementById('newAwardName').value = '';
+  document.getElementById('newAwardCount').value = '';
+  document.getElementById('newAwardBgm').value = '';
+  setModeValTo('newAwardMode', 'one');
+  setModeValTo('newAwardConfetti', 'on');
+  renderAwardList();
+}
+
+function deleteAward(i) {
+  if (!confirm('確定刪除此獎項？')) return;
+  proj.awards.splice(i, 1);
+  renderAwardList();
+}
+
+function openEditModal(i) {
+  const a = proj.awards[i];
+  document.getElementById('editAwardIdx').value   = i;
+  document.getElementById('editAwardName').value  = a.name;
+  document.getElementById('editAwardCount').value = a.count;
+  refreshBgmSelects();
+  document.getElementById('editAwardBgm').value   = a.bgm || '';
+  setModeValTo('editAwardMode', a.mode || 'one');
+  setModeValTo('editAwardConfetti', a.confetti || 'on');
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
+
+function saveEditAward() {
+  const i        = parseInt(document.getElementById('editAwardIdx').value);
+  const name     = document.getElementById('editAwardName').value.trim();
+  const count    = parseInt(document.getElementById('editAwardCount').value) || 1;
+  const mode     = getModeVal('editAwardMode');
+  const confetti = getModeVal('editAwardConfetti');
+  const bgm      = document.getElementById('editAwardBgm').value;
+  const oldName  = proj.awards[i].name;
+  const wonCnt   = (proj.winners[oldName] || []).length;
+  if (count < wonCnt) { alert(`已有 ${wonCnt} 人中獎，不可低於此數`); return; }
+  if (name !== oldName) {
+    proj.winners[name] = proj.winners[oldName] || [];
+    delete proj.winners[oldName];
+  }
+  proj.awards[i] = { ...proj.awards[i], name, count, remaining: count - wonCnt, mode, bgm, confetti };
+  closeEditModal(); renderAwardList();
+}
+
+function readSpeedSettings() {
+  proj.idPrefix      = parseInt(document.getElementById('idPrefix').value) || 0;
+  proj.idSpinCount   = parseInt(document.getElementById('idSpinCount').value) || 3;
+  proj.spinDur0      = parseFloat(document.getElementById('spinDur0').value) || 3;
+  proj.spinDurN      = parseFloat(document.getElementById('spinDurN').value) || 5;
+  proj.spinFastPct   = parseInt(document.getElementById('spinFastPct').value) || 65;
+  proj.spinSlowCount = parseInt(document.getElementById('spinSlowCount').value) || 6;
+}
+
+function saveProject() {
+  proj.eventName    = document.getElementById('eventName').value.trim() || proj.name;
+  proj.participants = getParticipants();
+  readSpeedSettings();
+  projects[currentProjIdx] = JSON.parse(JSON.stringify(proj));
+  saveProjects(projects);
+  document.getElementById('navLogo').textContent = '🎰 ' + (proj.eventName || proj.name);
+  alert('已儲存！');
+}
+
+function goToDraw() {
+  proj.eventName    = document.getElementById('eventName').value.trim() || proj.name;
+  proj.participants = getParticipants();
+  readSpeedSettings();
+  document.getElementById('navLogo').textContent = '🎰 ' + (proj.eventName || proj.name);
+  switchPage(2);
+}
+
+// ==================== PAGE 2: DRAW ====================
+const COLORS = ['#00e5ff','#69f0ae','#ffd54f','#f48fb1','#ce93d8','#80cbc4','#ffcc80','#ef9a9a','#b39ddb','#80deea','#a5d6a7'];
+let colorPool = [];
+function nextColor() {
+  if (!colorPool.length) colorPool = shuffleArr([...COLORS]);
+  return colorPool.pop();
+}
+function shuffleArr(a) {
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let isDrawing = false;
+let currentAwardIdx = 0;
+
+function getAvailableParticipants() {
+  const allWon = Object.values(proj.winners).flat().map(w => w.id);
+  return (proj.participants || []).filter(p => !allWon.includes(p.split('-')[0]));
+}
+
+function playBgm(filename) {
+  const audio = document.getElementById('bgmAudio');
+  if (!filename || !bgmFiles[filename]) { audio.pause(); return; }
+  const url = bgmFiles[filename];
+  if (audio.dataset.src === url && !audio.paused) return;
+  audio.src = url;
+  audio.dataset.src = url;
+  audio.volume = 0.28;
+  audio.play().catch(() => {});
+}
+
+function stopBgm() {
+  const audio = document.getElementById('bgmAudio');
+  audio.pause();
+  audio.currentTime = 0;
+}
+
+function renderDrawPage() {
+  if (!proj) return;
+  document.getElementById('drawEventTitle').textContent = proj.eventName || proj.name;
+  buildSlotMachine();
+  renderAwardTabs();
+  selectAwardTab(currentAwardIdx);
+}
+
+function renderAwardTabs() {
+  const el = document.getElementById('awardTabs');
+  el.innerHTML = '';
+  proj.awards.forEach((a, i) => {
+    const wonCnt = (proj.winners[a.name]||[]).length;
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = (a.remaining <= 0 ? '✓ ' : '') + `${a.name}　(${wonCnt}/${a.count})`;
+    opt.disabled = false; // allow selecting done awards (for review)
+    opt.style.color = a.remaining <= 0 ? '#555' : '';
+    if (i === currentAwardIdx) opt.selected = true;
+    el.appendChild(opt);
+  });
+}
+
+function selectAwardTab(i) {
+  const a = proj.awards[i];
+  if (!a) {
+    setLever(false);
+    document.getElementById('currentAwardName').textContent = '－';
+    document.getElementById('currentRemaining').textContent = '0';
+    document.getElementById('drawSubtitle').textContent = '請先在設定頁新增獎項';
+    document.getElementById('drawMsg').textContent = '';
+    return;
+  }
+  currentAwardIdx = i;
+  document.getElementById('currentAwardName').textContent = a.name;
+  document.getElementById('currentRemaining').textContent = a.remaining;
+  const avail = getAvailableParticipants().length;
+  document.getElementById('drawSubtitle').textContent = `參與人數：${avail} ／ 本場剩餘名額：${a.remaining}`;
+  setLever(a.remaining > 0 && avail > 0);
+  document.getElementById('drawMsg').textContent = a.remaining <= 0 ? '✓ 此獎項已全數抽完' : '';
+
+  resetReels();
+  renderWinnerBackdrop(a.name);
+}
+
+function resetReels() {
+  reels.forEach(r => {
+    r.inner.innerHTML = '';
+    const cell = document.createElement('div');
+    cell.className = 'reel-cell';
+    cell.textContent = '?';
+    r.inner.appendChild(cell);
+    r.inner.style.transform = '';
+    r.col.classList.remove('locked','just-locked');
+    r.col.style.borderColor = '';
+    r.col.style.boxShadow = '';
+    r.col.style.removeProperty('--b-color');
+  });
+  // dim S0
+  document.querySelectorAll('.slot-static-col').forEach(c => c.classList.remove('lit'));
+  document.getElementById('winnerReveal').classList.remove('show');
+}
+
+function renderWinnerBackdrop(awardName) {
+  // no-op: we now use the congrats modal instead
+}
+
+function showCongratsModal(awardName) {
+  const won = proj.winners[awardName] || [];
+  document.getElementById('congratsAwardName').textContent = awardName;
+  const grid = document.getElementById('congratsGrid');
+  grid.innerHTML = '';
+  won.forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'congrats-card lit';
+    card.style.setProperty('--wc', w.color || 'var(--cyan)');
+    card.style.borderColor = w.color || 'var(--cyan)';
+    card.style.boxShadow = `0 0 12px ${w.color || 'var(--cyan)'}`;
+    card.innerHTML = `<div class="cc-id">${w.id}</div><div class="cc-name">${w.name}</div><div class="cc-dept">${w.dept}</div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('congratsModal').classList.add('open');
+}
+
+function closeCongratsModal() {
+  document.getElementById('congratsModal').classList.remove('open');
+}
+
+async function runDraw() {
+  const award = proj.awards[currentAwardIdx];
+  if (!award || award.remaining <= 0 || isDrawing) return;
+  const avail = getAvailableParticipants();
+  if (!avail.length) { document.getElementById('drawMsg').textContent = '⚠ 名單已抽完'; return; }
+
+  isDrawing = true;
+  setLever(false);
+  document.getElementById('drawMsg').textContent = '';
+  document.getElementById('clearSection').style.display = 'none';
+  document.getElementById('drawTopSection').style.display = 'none';
+  document.getElementById('page2').style.display = 'flex';
+  document.getElementById('page2').style.flexDirection = 'column';
+  document.getElementById('page2').style.alignItems = 'center';
+  document.getElementById('page2').style.justifyContent = 'center';
+
+  // scroll so award name/remaining are just below the sticky nav
+  const navH = document.querySelector('nav').offsetHeight;
+  const rowTop = document.getElementById('drawInfoRow').getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: rowTop - navH - 12, behavior: 'smooth' });
+
+  const drawCount = award.mode === 'all' ? Math.min(award.remaining, avail.length) : 1;
+
+  if (award.bgm) playBgm(award.bgm);
+
+  for (let d = 0; d < drawCount; d++) {
+    const pool = getAvailableParticipants();
+    if (!pool.length) break;
+
+    const winnerRaw = pool[Math.floor(Math.random() * pool.length)];
+    const [wId, wName='', wDept=''] = winnerRaw.split('-');
+    const winColor = nextColor();
+
+    const { prefixLen, spinCount } = getIdFormat();
+
+    // Extract spinning portion: characters after the prefix
+    const spinDigits = wId.slice(prefixLen).padEnd(spinCount, '0').split('').slice(0, spinCount);
+
+    const CHARS = '0123456789';
+    const BULB_PALETTE = ['#00e5ff','#69f0ae','#ffd54f','#f48fb1','#ce93d8','#ffcc80','#ef9a9a','#80deea','#a5d6a7','#b39ddb','#80cbc4'];
+
+    // Reset reels FIRST (this dims prefix and clears winner reveal)
+    resetReels();
+    document.getElementById('winnerReveal').classList.remove('show');
+
+    // Pick distinct random colors — enough for prefix cols + spin reels
+    const shuffled = shuffleArr([...BULB_PALETTE]);
+    const prefixColors = shuffled.slice(0, prefixLen);
+    const reelColors   = shuffled.slice(prefixLen);
+
+    // Light up static prefix cols
+    const staticCols = document.querySelectorAll('.slot-static-col');
+    prefixColors.forEach((c, i) => {
+      if (staticCols[i]) {
+        staticCols[i].style.setProperty('--sc', c);
+        staticCols[i].classList.add('lit');
+      }
+    });
+
+    startBulbs();
+
+    // all 3 reels start spinning simultaneously, stop one-by-one
+    // Reel 0 stops at ~3s, reel 1 at ~4s, reel 2 at ~5s
+    const stepH = 210;
+    // Dynamic timing from proj settings
+    const dur0      = ((proj.spinDur0      !== undefined ? proj.spinDur0      : 3)) * 1000;
+    const durN      = ((proj.spinDurN      !== undefined ? proj.spinDurN      : 5)) * 1000;
+    const fastPct   = (proj.spinFastPct    !== undefined ? proj.spinFastPct   : 65) / 100;
+    const slowCount_cfg = (proj.spinSlowCount  !== undefined ? proj.spinSlowCount : 6);
+
+    const numReels = reels.length;
+    const spinFrames     = reels.map((_, i) => 50 + i * Math.ceil(40 / Math.max(numReels - 1, 1)));
+    const totalDurations = reels.map((_, i) =>
+      numReels === 1 ? dur0 : dur0 + i * (durN - dur0) / (numReels - 1)
+    );
+
+    // Launch all reels at once
+    const reelPromises = reels.map((reel, ri) => {
+      const { col, inner } = reel;
+      inner.innerHTML = '';
+
+      const targetChar = spinDigits[ri];
+      const reelColor = reelColors[ri % reelColors.length];
+      col.style.setProperty('--b-color', reelColor);
+
+      // Build reel: random digits + target at end
+      const frames = spinFrames[ri];
+      // Ensure last few frames before target are sequential digits descending to target
+      // so you see "4 > 3 > 2 > 1 > 0" style dramatic slowdown
+      const tNum = parseInt(targetChar) || 0;
+      const slowCount = Math.max(2, Math.min(slowCount_cfg, frames - 2)); // use proj setting, clamped
+      for (let c = 0; c < frames - slowCount; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'reel-cell spin-active';
+        cell.style.color = reelColor;
+        cell.style.textShadow = `0 0 18px ${reelColor}, 0 0 36px ${reelColor}55`;
+        cell.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+        inner.appendChild(cell);
+      }
+      // Last `slowCount` cells: count down toward target
+      for (let c = slowCount; c >= 1; c--) {
+        const cell = document.createElement('div');
+        cell.className = 'reel-cell spin-active';
+        cell.style.color = reelColor;
+        cell.style.textShadow = `0 0 18px ${reelColor}, 0 0 36px ${reelColor}55`;
+        cell.textContent = String((tNum + c) % 10);
+        inner.appendChild(cell);
+      }
+      // Final target cell
+      const finalCell = document.createElement('div');
+      finalCell.className = 'reel-cell spin-active';
+      finalCell.style.color = reelColor;
+      finalCell.style.textShadow = `0 0 22px ${reelColor}, 0 0 44px ${reelColor}99`;
+      finalCell.textContent = targetChar;
+      inner.appendChild(finalCell);
+
+      const total = inner.children.length; // frames + slowCount + 1
+      const totalDuration = totalDurations[ri];
+
+      return new Promise(resolve => {
+        const startT = performance.now();
+        // Velocity approach: fast constant speed → gradual deceleration → full stop
+        // pixelPos tracks scroll offset
+        const totalPx = (total - 1) * stepH;
+        // fast phase: cover (total - slowCount - 1) cells at high speed
+        // slow phase: last (slowCount + 1) cells decelerate
+        const fastPx  = (total - slowCount - 1) * stepH;
+        const slowPx  = slowCount * stepH;
+        const fastDur = totalDuration * fastPct;
+        const slowDur = totalDuration * (1 - fastPct);
+
+        const tick = (now) => {
+          const elapsed = now - startT;
+          let px;
+          if (elapsed < fastDur) {
+            // linear fast
+            px = (elapsed / fastDur) * fastPx;
+          } else {
+            // decelerate through slow cells — ease out quartic
+            const q = Math.min((elapsed - fastDur) / slowDur, 1);
+            const eased = 1 - Math.pow(1 - q, 4);
+            px = fastPx + eased * slowPx;
+          }
+          px = Math.min(px, totalPx);
+          inner.style.transform = `translateY(${-px}px)`;
+          if (px < totalPx) {
+            requestAnimationFrame(tick);
+          } else {
+            col.classList.add('locked', 'just-locked');
+            col.style.borderColor = reelColor;
+            col.style.boxShadow = `0 0 22px ${reelColor}aa`;
+            setTimeout(() => col.classList.remove('just-locked'), 350);
+            resolve();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+    });
+
+    await Promise.all(reelPromises);
+
+    stopBulbs(true);
+    await sleep(350);
+
+    document.getElementById('winName').textContent = wName;
+    document.getElementById('winDept').textContent = wDept;
+    document.getElementById('winnerReveal').classList.add('show');
+
+    if (isConfettiOn(award)) {
+      if (award.count === 1 || award.name.includes('20000')) {
+        confetti({ particleCount: 280, spread: 100, origin: { y: .6 }, ticks: 400, colors: ['#FFD700','#FFA500','#FF4500','#fff'] });
+      } else {
+        celebrate(award);
+      }
+    }
+
+    proj.winners[award.name] = proj.winners[award.name] || [];
+    proj.winners[award.name].push({ id: wId, name: wName, dept: wDept, color: winColor, raw: winnerRaw });
+    award.remaining--;
+
+    document.getElementById('currentRemaining').textContent = award.remaining;
+    document.getElementById('drawSubtitle').textContent =
+      `參與人數：${getAvailableParticipants().length} ／ 本場剩餘名額：${award.remaining}`;
+
+    projects[currentProjIdx] = JSON.parse(JSON.stringify(proj));
+    saveProjects(projects);
+
+    if (d < drawCount - 1) await sleep(2200);
+  }
+
+  stopBgm();
+  renderAwardTabs();
+
+  if (award.remaining <= 0) {
+    award.done = true;
+    document.getElementById('drawMsg').textContent = '✓ 此獎項已全數抽完';
+    setLever(false);
+  } else {
+    setLever(true);
+  }
+
+  // Restore layout
+  document.getElementById('drawTopSection').style.display = 'block';
+  document.getElementById('page2').style.display = 'block';
+  document.getElementById('page2').style.alignItems = '';
+  document.getElementById('page2').style.justifyContent = '';
+
+  // Wait 3 seconds after last draw before showing congrats
+  await sleep(3000);
+  document.getElementById('clearSection').style.display = 'block';
+  showCongratsModal(award.name);
+
+  isDrawing = false;
+}
+
+function setLever(enabled) {
+  const h = document.getElementById('leverHandle');
+  if (h) h.classList.toggle('disabled', !enabled);
+  const lbl = document.getElementById('leverLabel');
+  if (lbl) lbl.style.color = enabled ? '#aaa' : '#333';
+}
+
+function pullLever() {
+  if (isDrawing) return;
+  const award = proj.awards[currentAwardIdx];
+  if (!award || award.remaining <= 0) return;
+  const avail = getAvailableParticipants();
+  if (!avail.length) return;
+
+  const h = document.getElementById('leverHandle');
+  h.classList.remove('pulling');
+  void h.offsetWidth; // reflow
+  h.classList.add('pulling');
+  h.addEventListener('animationend', () => { h.classList.remove('pulling'); }, { once: true });
+
+  setTimeout(() => runDraw(), 200); // slight delay so lever pulls first
+}
+
+function isConfettiOn(award) {
+  return !award || award.confetti !== 'off';
+}
+
+function celebrate(award) {
+  if (!isConfettiOn(award)) return;
+  const end = Date.now() + 3000;
+  (function frame() {
+    confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: COLORS });
+    confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: COLORS });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+
+// ==================== PAGE 3: RESULTS ====================
+function sortWinners(won) {
+  return [...won].sort((a, b) => {
+    // primary: dept
+    const aDept = (a.dept || '').trim();
+    const bDept = (b.dept || '').trim();
+    if (aDept < bDept) return -1; if (aDept > bDept) return 1;
+    // secondary: employee ID (numeric-aware)
+    const aId = (a.id || '').trim();
+    const bId = (b.id || '').trim();
+    // extract numeric part for proper numeric sort
+    const aNum = parseInt(aId.replace(/\D/g, '')) || 0;
+    const bNum = parseInt(bId.replace(/\D/g, '')) || 0;
+    return aNum - bNum;
+  });
+}
+
+function renderResultsPage() {
+  if (!proj) return;
+  document.getElementById('resultsSubtitle').textContent = proj.eventName || proj.name;
+  const grid = document.getElementById('resultsGrid');
+  const hasAny = Object.values(proj.winners).some(a => a.length > 0);
+  if (!hasAny) { grid.innerHTML = '<div class="empty-state">尚無中獎紀錄</div>'; return; }
+  grid.innerHTML = '';
+  proj.awards.forEach(a => {
+    const won = sortWinners(proj.winners[a.name] || []);
+    if (!won.length) return;
+    const group = document.createElement('div');
+    group.className = 'result-group';
+
+    // header with copy button
+    const hdr = document.createElement('div');
+    hdr.className = 'result-group-header';
+    hdr.innerHTML = `
+      <span>${a.name}　<span style="color:#aaa;font-size:13px;font-family:sans-serif;">${won.length}/${a.count} 人</span></span>
+      <button onclick="copyGroup('${a.name}')"
+        style="font-size:12px;padding:4px 12px;background:transparent;border:1px solid rgba(255,213,79,0.4);
+               color:var(--gold);cursor:pointer;border-radius:2px;letter-spacing:1px;font-family:sans-serif;">
+        📋 複製
+      </button>`;
+    group.appendChild(hdr);
+
+    won.forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'result-entry';
+      row.innerHTML = `<span class="r-id">${w.id}</span><span class="r-name">${w.name}</span><span class="r-dept">${w.dept}</span>`;
+      group.appendChild(row);
+    });
+    grid.appendChild(group);
+  });
+}
+
+function copyGroup(awardName) {
+  const won = sortWinners(proj.winners[awardName] || []);
+  let text = `【${awardName}】\n`;
+  won.forEach(w => text += `${w.id}　${w.name}　${w.dept}\n`);
+  navigator.clipboard.writeText(text).then(() => alert(`已複製「${awardName}」名單`));
+}
+
+function copyResults() {
+  let text = (proj.eventName || proj.name) + '\n' + '='.repeat(30) + '\n\n';
+  proj.awards.forEach(a => {
+    const won = sortWinners(proj.winners[a.name] || []);
+    if (!won.length) return;
+    text += `【${a.name}】${won.length}/${a.count} 人\n`;
+    won.forEach(w => text += `${w.id}　${w.name}　${w.dept}\n`);
+    text += '\n';
+  });
+  navigator.clipboard.writeText(text).then(() => alert('已複製全部名單'));
+}
+
+function exportExcel() {
+  // Build CSV with BOM for Excel UTF-8 compatibility
+  const BOM = '\uFEFF';
+  let csv = BOM + '中獎獎項,社員編號,姓名,部門\n';
+  proj.awards.forEach(a => {
+    const won = sortWinners(proj.winners[a.name] || []);
+    won.forEach(w => {
+      const awardLabel = `${a.name}(${a.count}人)`;
+      const escape = s => `"${(s||'').replace(/"/g,'""')}"`;
+      csv += `${escape(awardLabel)},${escape(w.id)},${escape(w.name)},${escape(w.dept)}\n`;
+    });
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const el = document.createElement('a');
+  el.href = url; el.download = '中獎名單.csv';
+  document.body.appendChild(el); el.click();
+  document.body.removeChild(el);
+  URL.revokeObjectURL(url);
+}
+
+// ==================== CLEAR WINNERS ====================
+function clearCurrentAwardWinners() {
+  const award = proj.awards[currentAwardIdx];
+  if (!award) return;
+  const wonCnt = (proj.winners[award.name] || []).length;
+  if (!wonCnt) { alert('本獎項目前沒有中獎紀錄'); return; }
+  if (!confirm(`確定清除「${award.name}」的 ${wonCnt} 筆中獎紀錄？\n這些人將重新加入抽獎名單。`)) return;
+  proj.winners[award.name] = [];
+  award.remaining = award.count;
+  award.done = false;
+  projects[currentProjIdx] = JSON.parse(JSON.stringify(proj));
+  saveProjects(projects);
+  renderAwardTabs();
+  selectAwardTab(currentAwardIdx);
+}
+
+function clearAllWinners() {
+  const totalWon = Object.values(proj.winners).flat().length;
+  if (!totalWon) { alert('目前沒有任何中獎紀錄'); return; }
+  if (!confirm(`確定清除所有獎項的全部 ${totalWon} 筆中獎紀錄？\n所有人將重新加入抽獎名單。`)) return;
+  proj.awards.forEach(a => {
+    proj.winners[a.name] = [];
+    a.remaining = a.count;
+    a.done = false;
+  });
+  projects[currentProjIdx] = JSON.parse(JSON.stringify(proj));
+  saveProjects(projects);
+  renderAwardTabs();
+  selectAwardTab(currentAwardIdx);
+}
+
+// ==================== INIT ====================
+renderProjectPage();
+refreshBgmSelects();
+
+// Responsive slot machine scaling
+function scaleSlotMachine() {
+  const wrap = document.getElementById('slotMachineWrap');
+  if (!wrap) return;
+  wrap.style.transform = 'none';
+  const naturalW = wrap.offsetWidth;
+  const pageW = document.getElementById('page2').clientWidth || window.innerWidth - 80;
+  const scale = Math.min(1, pageW / naturalW);
+  wrap.style.transform = `scale(${scale})`;
+  const scaledH = wrap.offsetHeight * scale;
+  wrap.style.marginBottom = `${30 - (wrap.offsetHeight - scaledH)}px`;
+}
+
+window.addEventListener('resize', scaleSlotMachine);
+</script>
+</body>
+</html>
